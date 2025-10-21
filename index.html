@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{--accent:#0066cc;--accent-dark:#004a99;--card:#ffffff;--bg:#f4f6fb}
+    body{font-family:Inter, "Segoe UI", Roboto, Arial; background:var(--bg); margin:0; padding:28px; color:#222}
+    .wrap{max-width:920px;margin:0 auto}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    label{display:block;font-size:13px;margin-bottom:6px;color:#444}
+    select,input[type="number"]{width:100%;padding:8px;border-radius:8px;border:1px solid #d6dfe9;font-size:14px}
+    .buttons{display:flex;gap:10px;flex-wrap:wrap}
+    button{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+    button.secondary{background:#f0f4fb;color:#08306b;border:1px solid #d6e2fb}
+    button:active{transform:translateY(1px)}
+    #hasil{margin-top:16px;background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.95));padding:16px;border-radius:10px;min-height:120px}
+    .nama{padding:6px 8px;border-bottom:1px dashed #eee;font-size:15px}
+    .meta{font-size:13px;color:#555;margin-bottom:8px}
+    .top-row{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .foot{margin-top:12px;font-size:13px;color:#444}
+    .count-badge{background:#eef6ff;padding:6px 8px;border-radius:999px;font-weight:700;color:var(--accent-dark)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    </header>
+
+    <div class="controls">
+      <div class="card">
+        <div class="top-row">
+          <div style="flex:1">
+            <label for="groupSelect">Pilih Grup</label>
+            <select id="groupSelect">
+              <option value="all">— Semua Santri (75) —</option>
+              <option value="abdurrahman">Grup Abi Abdurrahman (27)</option>
+              <option value="parhan">Grup Abi Parhan (24)</option>
+              <option value="riski">Grup Abi Riski (24)</option>
+            </select>
+          </div>
+          <div style="width:150px">
+            <label for="numGroup">Jumlah (per grup)</label>
+            <input id="numGroup" type="number" min="1" value="1" />
+          </div>
+        </div>
+
+        <div class="buttons" style="margin-top:8px">
+          <button onclick="acakPerGrup()">🔀 Acak Per Grup</button>
+          <button class="secondary" onclick="acakPerGrup(true)">🔁 Acak Semua Nama Grup (tampilkan semua)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <label for="numAll">Ambil Nama dari Semua Santri</label>
+          <input id="numAll" type="number" min="1" max="75" value="1" />
+        </div>
+
+        <div class="buttons" style="margin-top:10px">
+          <button onclick="ambilDariSemua()">🎯 Ambil dari Semua</button>
+          <button class="secondary" onclick="acakSemuaFull()">🔀 Acak Semua 75</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+        <div>
+          <div id="judulHasil" style="font-weight:700">Hasil akan muncul di sini</div>
+          <div class="meta" id="subHasil">Belum ada acakan.</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button onclick="salinHasil()">📋 Salin Hasil</button>
+          <button class="secondary" onclick="clearHasil()">✖ Bersihkan</button>
+        </div>
+      </div>
+
+      <div id="hasil" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    // === Data: 3 Grup (total 75) ===
+    const grupAbdurrahman = [
+"MUHAMMAD FARİD ASLAM",
+"ARKANA FADİLLAH Hİ ALİ",
+"IDRIS",
+"DARRELL ARIKI RAZZAN",
+"MOCHAMMAD FACHRY ALTHOFF MAULIDAN",
+"RAFI HAIDAR ANNUFAIL",
+"VARIAN EZRA SYAFIQ",
+"AHMAD FATHİ NASRULLAH",
+"ATAYA FIKRI ALHAIDAR",
+"FAIZ ELKABIR SAEFULLAH",
+"HUSNI FAIZUL MUBAROK",
+"M. MUNADI SYAHRUL MUHARRAM",
+"MUHAMAD NAUFAL ALFAROUQ ROSYIDI",
+"YUSUF MAULANA AKBAR",
+"MUHAMMAD KHAIRUTTHORIQ",
+"MUHAMMAD NAUVAL HASAN SYAH GHIFARI EL FATHI",
+"RAFIF ABDURRAHMAN FALIH",
+"HAFIDZ MUHAMMAD ATHTHORIQ",
+"FARHAT ALKAUTSAR",
+"RADEN MALIK ZAMRALY",
+"RAFIE AL AIDY",
+"TSABIT NUR RAHMAN",
+"AZKA JIHADI ELKINDI",
+"ZAKY AL GHIFARI",
+"RASYA KINANTA PRASETYA",
+"UWAIS SIDQI NAFIS",
+"RIZQULLAH"
+    ];
+
+    const grupParhan = [
+"MUHAMMAD AQIL ALFARUQ A.M DUNGGIO",
+"MUHAMMAD RAZAN BASSAM",
+"NAUFAL SYAMIL ZAHRAN HAKIM",
+"MUHAMMAD ABDAN SYAKUR",
+"YUSUF ALFAQIH",
+"MUHAMMAD IBNU FADILAH",
+"MUHAMMAD NADHIF SYAUQI ALIF",
+"ZAKI PUTRA ROSYADIE",
+"MUHAMMAD REYFI AL FARIZI",
+"MUHAMMAD NASHWAN",
+"AHMAD SATRIA ABDILLAH",
+"RAFA AJI",
+"AHMAD FARIS AUDAH",
+"MASYARULHARAM HUMAIDY",
+"MUHAMMAD RAYYAN",
+"MUHAMMAD HAFIZ NUR IHSAN",
+"FAADA HUMAM AL FALAH",
+"DANENDRA DIRA PERKASA",
+"ANDIKA RAYHAN RAMADHAN",
+"MUHAMMAD FIRZA PUTRA FAIZAL",
+"IDRIS TANGAROA HAQ",
+"ZAKI MUFID AL IZZAH",
+"DAFFA HILMY FATHULHAQ",
+"SYAHRUL RAMADHAN"
+    ];
+
+    const grupRiski = [
+"FARRAS RAFI ABDULFATAH",
+"KHOLID SYAUQI NUR",
+"MUHAMMAD AKBARUL HAJJ",
+"FAIZ GHATRIFY AZHAR",
+"MUHAMMAD FATIH FAUZI",
+"WIJDAN AKMAL",
+"MUHAMMAD MARJAAN JANNATAAN",
+"MUHAMMAD QONIE ZUHDAN",
+"ABDUL MUQSITH TUASAMU",
+"MUHAMAD KHOSYIAH ROHMAN",
+"GALIH INSAN NURDIN",
+"HAIKAL ATHALLAH RIZKI",
+"MUHAMMAD FIKRI FIRDAUS",
+"M AKHDAT AYATULLAH",
+"ARYAPUTRA ROSYADIE",
+"RAKA MUHAMMAD NASYWAN PRATAMA",
+"IZZUDIN JUNDI NASRULLAH",
+"ADAM RASYA AL KAUTSAR",
+"TIYANT ABDILLAH",
+"ROBY TAMIM CHOIRUDIN",
+"IDHAM MAULANA MULKI",
+"FARHAN XAFIER ANANTA",
+"AKMAL THONBADAWI",
+"MOCH IRHAMNA NURULLAH"
+    ];
+
+    const semuaSantri = [...grupAbdurrahman, ...grupParhan, ...grupRiski];
+
+    // Utility: Fisher–Yates shuffle (non-destructive)
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    // Tampilkan hasil ke UI
+    function tampilkanJudul(judul, sub){
+      document.getElementById('judulHasil').textContent = judul;
+      document.getElementById('subHasil').textContent = sub;
+    }
+
+    function tampilkanList(list){
+      const cont = document.getElementById('hasil');
+      if(!list || list.length===0){
+        cont.innerHTML = '<div class="meta">Tidak ada hasil.</div>';
+        return;
+      }
+      cont.innerHTML = list.map((n,i)=>`<div class="nama">${i+1}. ${escapeHtml(n)}</div>`).join('');
+    }
+
+    function escapeHtml(s){
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    // === Aksi tombol ===
+
+    // 1) Acak seluruh 75 dan tampilkan semua (urutan acak lengkap)
+    function acakSemuaFull(){
+      const s = shuffle(semuaSantri);
+      tampilkanJudul('🔀 Semua Santri — Urutan Acak (75)', `Menampilkan 75 nama (acak).`);
+      tampilkanList(s);
+    }
+
+    // 2) Ambil N nama acak dari semua
+    function ambilDariSemua(){
+      const n = parseInt(document.getElementById('numAll').value) || 0;
+      if(n < 1){ alert('Masukkan jumlah minimal 1.'); return; }
+      if(n > semuaSantri.length){ alert(`Jumlah melebihi total santri (${semuaSantri.length}).`); return; }
+      const s = shuffle(semuaSantri).slice(0,n);
+      tampilkanJudul(`🎯 Ambil ${n} Nama dari Semua Santri`, `Sumber: Semua (75).`);
+      tampilkanList(s);
+    }
+
+    // 3) Acak per grup (menggunakan pilihan grupSelect dan numGroup)
+    // jika forceAll true -> tampilkan semua nama grup dalam urutan acak (abaikan numGroup)
+    function acakPerGrup(forceAll=false){
+      const sel = document.getElementById('groupSelect').value;
+      const numInput = parseInt(document.getElementById('numGroup').value) || 0;
+      let sumber=[], title='';
+      if(sel === 'all'){
+        sumber = semuaSantri;
+        title = 'Semua Santri';
+      } else if(sel === 'abdurrahman'){
+        sumber = grupAbdurrahman;
+        title = 'Grup Abi Abdurrahman';
+      } else if(sel === 'parhan'){
+        sumber = grupParhan;
+        title = 'Grup Abi Parhan';
+      } else if(sel === 'riski'){
+        sumber = grupRiski;
+        title = 'Grup Abi Riski';
+      }
+
+      if(forceAll){
+        const s = shuffle(sumber);
+        tampilkanJudul(`🔀 ${title} — Urutan Acak (tampilkan semua)`, `Menampilkan ${s.length} nama (acak).`);
+        tampilkanList(s);
+        return;
+      }
+
+      if(numInput < 1){ alert('Masukkan jumlah minimal 1.'); return; }
+      if(numInput > sumber.length){ alert(`Jumlah melebihi jumlah di ${title} (${sumber.length}).`); return; }
+
+      const s = shuffle(sumber).slice(0, numInput);
+      tampilkanJudul(`🔀 ${title} — ${numInput} Nama Terpilih`, `Sumber: ${title} (${sumber.length}).`);
+      tampilkanList(s);
+    }
+
+    // Salin hasil ke clipboard
+    function salinHasil(){
+      const cont = document.getElementById('hasil');
+      if(!cont.textContent.trim()){
+        alert('Tidak ada hasil untuk disalin.');
+        return;
+      }
+      navigator.clipboard.writeText(cont.textContent.trim())
+        .then(()=>{ alert('Hasil berhasil disalin ke clipboard.'); })
+        .catch(()=>{ alert('Gagal menyalin — browser mungkin memblokir akses clipboard.'); });
+    }
+
+    function clearHasil(){
+      document.getElementById('hasil').innerHTML = '';
+      tampilkanJudul('Hasil dibersihkan','Belum ada acakan.');
+    }
+
+    // Set up initial UI
+    (function init(){
+      document.getElementById('numAll').max = semuaSantri.length;
+      // set max for numGroup dynamic (update when select changes)
+      const groupSelect = document.getElementById('groupSelect');
+      const numGroup = document.getElementById('numGroup');
+
+      function updateMax(){
+        let sel = groupSelect.value;
+        let max = semuaSantri.length;
+        if(sel === 'abdurrahman') max = grupAbdurrahman.length;
+        else if(sel === 'parhan') max = grupParhan.length;
+        else if(sel === 'riski') max = grupRiski.length;
+        else max = semuaSantri.length;
+        numGroup.max = max;
+        // if current value > max, set to max
+        if(Number(numGroup.value) > max) numGroup.value = max;
+      }
+
+      groupSelect.addEventListener('change', updateMax);
+      updateMax();
+
+      // show initial short help
+      tampilkanJudul('Siap — pilih opsi dan acak', 'Contoh: pilih grup, masukkan jumlah, lalu klik "Acak Per Grup".');
+      document.getElementById('hasil').innerHTML = '<div class="meta">Tekan tombol untuk mulai mengacak.</div>';
+    })();
+  </script>
+</body>
+</html>
